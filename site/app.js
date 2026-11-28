@@ -625,7 +625,14 @@ function renderAlerts(plan) {
 
 // ---------- daily briefing & checklist ----------
 
-const TAB_NAMES = { log: "Tab 1", plan: "Tab 2", materials: "Tab 3", analytics: "Tab 4", data: "Tab 5" };
+// What each checklist button does, in the baker's words.
+function taskAction(t) {
+  if (t.link === "log") return { label: "Log Closing →", go: "log" };
+  if (t.link === "plan") return { label: "Review Waves →", go: "plan" };
+  if (t.link === "materials" && (t.id === "count" || t.id.startsWith("order-") || (t.id.startsWith("alert-") && t.level))) return { label: "Order Stock →", go: "orders" };
+  if (t.link === "materials") return { label: "Check Pantry →", go: "materials" };
+  return null;
+}
 
 function renderBriefing(plan) {
   const today = state.days[state.days.length - 1].date;
@@ -649,7 +656,8 @@ function renderBriefing(plan) {
   $("checklist").innerHTML = b.tasks
     .map((t) => {
       const id = `chk-${t.id}`;
-      const link = t.link ? `<button type="button" class="btn ghost small" data-go="${t.link}">${TAB_NAMES[t.link]} →</button>` : "";
+      const action = taskAction(t);
+      const link = action ? `<button type="button" class="btn ghost small" data-go="${action.go}">${action.label}</button>` : "";
       return `<li class="task ${t.kind}${t.level ? ` ${t.level}` : ""}${done[t.id] ? " done" : ""}"><input type="checkbox" id="${id}" data-task="${t.id}"${done[t.id] ? " checked" : ""} /><label for="${id}">${esc(t.text)}${t.detail ? `<small>${esc(t.detail)}</small>` : ""}</label>${link}</li>`;
     })
     .join("");
@@ -666,6 +674,10 @@ function renderBriefing(plan) {
   );
   $("checklist").querySelectorAll("[data-go]").forEach((btn) =>
     btn.addEventListener("click", () => {
+      if (btn.dataset.go === "orders") {
+        goToOrders();
+        return;
+      }
       if (btn.dataset.go === "log" && briefMode === "closing") {
         stage = "night_before";
         renderShift();
@@ -841,6 +853,7 @@ function renderHeader() {
   $("data-note").textContent = isSeed
     ? `Demo data: ${state.days.length} days of sales (${shortDate(first)} – ${shortDate(last)} 2026) and ${state.weather ? state.weather.length : 0} days of weather. The last 14 days are hand-written, the rest generated; none of it is a real bakery's sales. Your logs stay in this browser.`
     : `History: ${state.days.length} days of sales (${shortDate(first)} – ${shortDate(last)}) and ${state.weather ? state.weather.length : 0} days of weather, saved in this browser.`;
+  $("demo-tip").textContent = $("data-note").textContent;
   $("log-date").textContent = `Logging ${shortDate(last)} · planning ${shortDate(state.forecast.date)}`;
 }
 
@@ -1181,6 +1194,7 @@ function render() {
     error.hidden = true;
     markInvalid(null);
     lastGood = { eff, plan };
+    $("pill-revenue").textContent = euro0.format(plan.revenue);
     renderRecovery();
     renderShift();
     renderPlan(plan, eff);
@@ -1234,6 +1248,9 @@ document.querySelectorAll("[data-lead]").forEach((b) =>
   }),
 );
 $("place-order").addEventListener("click", placeOrder);
+$("briefing").addEventListener("toggle", () => {
+  $("briefing-toggle").textContent = $("briefing").open ? "Minimize briefing" : "Expand briefing";
+});
 document.querySelectorAll("[data-brief]").forEach((b) =>
   b.addEventListener("click", () => {
     briefMode = b.dataset.brief;
