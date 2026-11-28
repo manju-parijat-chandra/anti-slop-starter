@@ -21,7 +21,7 @@ const PLURAL = { loaf: "loaves" };
 const unitWord = (p, n) => (n === 1 ? p.unit : PLURAL[p.unit] || `${p.unit}s`);
 const kg = (v) => `${v.toLocaleString("en-IE", { minimumFractionDigits: 2, maximumFractionDigits: 3 })} kg`;
 let shift = "all"; // all | morning | lunch | evening
-const COLORS = { sold: "#2E6F40", waste: "#D97706", unmet: "#7A4B8C", plan: "#2C1E16" };
+const COLORS = { sold: "#34A87F", waste: "#D4892A", unmet: "#9A70C2", plan: "#ECE6DA" };
 
 const SHIFT_PRESETS = {
   rush: { stage: "after_morning", note: "Morning check-in: croissants 88 baked, sold out at 10:15! Sourdough 40 baked, 10 left. Cinnamon buns 17 baked, 2 left. Biscotti 10 baked, 3 left. Sunny now." },
@@ -77,6 +77,7 @@ let currentTab = "log";
 const view = { months: 6, weather: 12, outlook: 30 };
 const SEED_JSON = JSON.stringify(seedState());
 const TABS = ["log", "plan", "materials", "analytics", "data"];
+const VIEW_TITLES = { log: "Shift log & recovery", plan: "Tomorrow's bake & waves", materials: "Raw materials & suppliers", analytics: "Analytics: sales, weather & outlook", data: "Excel database" };
 
 // ---------- draft (what the evening log currently says) ----------
 
@@ -600,8 +601,10 @@ function stockNow() {
   return out;
 }
 
+let lastAlerts = null;
 function renderAlerts(plan) {
   const r = kitchenAlerts(plan, stockNow(), incomingOnTime());
+  lastAlerts = r;
   const banner = $("alert-banner");
   const count = $("bell-count");
   const bell = $("bell");
@@ -665,6 +668,17 @@ function renderBriefing(plan) {
   $("check-count").textContent = `${n} of ${b.tasks.length} tasks complete`;
   $("check-bar").style.width = `${b.tasks.length ? Math.round((n * 100) / b.tasks.length) : 0}%`;
   $("briefing-progress").textContent = `${n}/${b.tasks.length}${b.tasks.some((t) => t.level === "critical" && !done[t.id]) ? " · 🚨" : ""}`;
+  $("side-tracker").innerHTML = `<div class="tracker-head"><span>Next steps</span><b>${n}/${b.tasks.length}</b></div><ul>${b.tasks
+    .map((t) => `<li class="${done[t.id] ? "done" : ""}${t.level === "critical" ? " critical" : ""}"><button type="button" data-track="${t.id}">${done[t.id] ? "✓" : t.level === "critical" ? "!" : "○"} ${esc(t.text)}</button></li>`)
+    .join("")}</ul>`;
+  $("side-tracker").querySelectorAll("[data-track]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      $("briefing").open = true;
+      const box = $(`chk-${btn.dataset.track}`);
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      box.focus({ preventScroll: true });
+    }),
+  );
   $("checklist").querySelectorAll("[data-task]").forEach((box) =>
     box.addEventListener("change", () => {
       checks[key] = { ...(checks[key] || {}), [box.dataset.task]: box.checked };
@@ -745,16 +759,16 @@ function renderChart(eff, plan) {
   const colW = (W - left - right) / cols.length;
   const barW = Math.min(64, colW * 0.52);
 
-  let svg = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#FBE7C6"/><line x1="0" y1="0" x2="0" y2="7" stroke="${COLORS.waste}" stroke-width="3"/></pattern></defs>`;
+  let svg = `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#3A2A14"/><line x1="0" y1="0" x2="0" y2="7" stroke="${COLORS.waste}" stroke-width="3"/></pattern></defs>`;
   for (let v = 0; v <= yMax; v += step) {
-    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="#EFE5D6" stroke-width="1"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(236, 230, 218, 0.08)" stroke-width="1"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   }
   // Section labels: past | today | forecast
   const pastEnd = left + colW * 7;
   svg += `<text x="${left + 4}" y="16" class="lbl">PAST · 7 DAYS</text>`;
-  svg += `<rect x="${pastEnd + 2}" y="22" width="${colW - 4}" height="${H - 22 - 4}" rx="10" fill="#F3EBDF"/>`;
+  svg += `<rect x="${pastEnd + 2}" y="22" width="${colW - 4}" height="${H - 22 - 4}" rx="10" fill="rgba(236, 230, 218, 0.05)"/>`;
   svg += `<text x="${pastEnd + colW / 2}" y="16" text-anchor="middle" class="lbl">TODAY (LIVE)</text>`;
-  svg += `<rect x="${pastEnd + colW + 2}" y="22" width="${colW - 4}" height="${H - 22 - 4}" rx="10" fill="#FFF4E3" stroke="${COLORS.waste}" stroke-dasharray="4 4"/>`;
+  svg += `<rect x="${pastEnd + colW + 2}" y="22" width="${colW - 4}" height="${H - 22 - 4}" rx="10" fill="rgba(212, 137, 42, 0.08)" stroke="${COLORS.waste}" stroke-dasharray="4 4"/>`;
   svg += `<text x="${pastEnd + colW * 1.5}" y="16" text-anchor="middle" class="lbl">FORECAST</text>`;
 
   cols.forEach((c, i) => {
@@ -799,7 +813,7 @@ function renderChart(eff, plan) {
     ["Sold", `background:${COLORS.sold}`],
     ["Left over (waste)", `background:${COLORS.waste}`],
     ["Uncovered demand (estimate)", `border:2px dashed ${COLORS.unmet}`],
-    ["Planned bake (forecast)", `background:repeating-linear-gradient(45deg,#FBE7C6 0 3px,${COLORS.waste} 3px 5px);border:1.5px solid ${COLORS.plan}`],
+    ["Planned bake (forecast)", `background:repeating-linear-gradient(45deg,#3A2A14 0 3px,${COLORS.waste} 3px 5px);border:1.5px solid ${COLORS.plan}`],
   ].map(([label, style]) => `<span><i style="${style}"></i>${label}</span>`).join("");
 
   const tip = $("tooltip");
@@ -1117,6 +1131,29 @@ function syncShift(r) {
   flash("sync-msg", r.stage === "night_before" ? "Tab 2 and Tab 3 now show tomorrow's morning wave." : `Tab 3 now counts the stock after this pull; Tab 2 and Tab 3 show the ${r.wave} wave.`);
 }
 
+// ---------- headline strip ----------
+
+function renderStrip(plan, k) {
+  const t = plan.tomorrow;
+  const loc = LOCATIONS[t.location] ? LOCATIONS[t.location].label : "";
+  $("view-sub").textContent = `Planning ${shortDate(state.forecast.date)} · ${WEATHER_ICON[t.weather]} ${WEATHER[t.weather].label} · ${EVENTS[t.event].label} · ${loc}`;
+  const a = lastAlerts || { alertCount: 0, alerts: [] };
+  const cards = [
+    { go: "plan", tone: "amber", icon: "🥐", label: "Bake target", value: plan.totalBake.toLocaleString("en-IE"), note: `items for ${shortDate(state.forecast.date)}` },
+    { go: "plan", tone: "amber", icon: "€", label: "Projected sales", value: euro.format(plan.revenue), note: `best case ${euro.format(plan.bestCase)}` },
+    { go: "plan", tone: "green", icon: "🌅", label: "Morning batch", value: plan.morningTotal.toLocaleString("en-IE"), note: "first wave, 06:00–11:00" },
+    { go: "analytics", tone: "green", icon: "↗", label: "Sell-through", value: `${k.sellThroughPct.toFixed(1)}%`, note: "last 7 days" },
+    { go: "analytics", tone: "green", icon: "♻", label: "Waste prevented", value: euro.format(k.wastePreventedEur), note: `${k.wastePreventedUnits} items not baked` },
+    a.alertCount
+      ? { go: "materials", tone: a.topLevel === "critical" ? "red" : "amber", icon: "⚠", label: "Stock alerts", value: String(a.alertCount), note: a.alerts[0].name + (a.topLevel === "critical" ? " critical" : " running low") }
+      : { go: "materials", tone: "green", icon: "✓", label: "Stock alerts", value: "0", note: "pantry covers tomorrow" },
+  ];
+  $("kpi-strip").innerHTML = cards
+    .map((c) => `<button type="button" class="strip-card ${c.tone}" data-strip="${c.go}"><span class="strip-label"><i aria-hidden="true">${c.icon}</i>${esc(c.label)}</span><b>${esc(c.value)}</b><small>${esc(c.note)}</small></button>`)
+    .join("");
+  $("kpi-strip").querySelectorAll("[data-strip]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.strip)));
+}
+
 // ---------- tab 4: analytics ----------
 
 function renderAnalytics(eff) {
@@ -1165,6 +1202,7 @@ function renderPreview() {
 function showTab(id, focusPanel, keepUrl) {
   if (!TABS.includes(id)) id = "log";
   currentTab = id;
+  $("view-title").textContent = VIEW_TITLES[id];
   for (const t of TABS) {
     const tab = $(`tab-${t}`);
     const on = t === id;
@@ -1205,6 +1243,7 @@ function render() {
     renderChart(eff, plan);
     renderTable(eff, plan);
     renderAnalytics(eff);
+    renderStrip(plan, k);
     if (currentTab === "data") renderPreview();
   } catch (problem) {
     error.textContent = `${problem.message} The plan below shows the last valid log.`;
@@ -1327,7 +1366,7 @@ document.querySelectorAll("[role=tab]").forEach((tab) => {
   tab.addEventListener("click", () => showTab(tab.dataset.tab));
   tab.addEventListener("keydown", (e) => {
     const i = TABS.indexOf(tab.dataset.tab);
-    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
     if (next === undefined) return;
     e.preventDefault();
     const id = TABS[(next + TABS.length) % TABS.length];

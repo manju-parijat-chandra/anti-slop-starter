@@ -2,7 +2,7 @@
 // target per column and a tooltip. Two measures with different units are never put on one
 // axis: they get two aligned panels that share the time axis.
 
-export const COLORS = { sold: "#2E6F40", waste: "#D97706", unmet: "#7A4B8C", plan: "#2C1E16", temp: "#7A4B8C", band: "#FBE7C6", grid: "#EFE5D6" };
+export const COLORS = { sold: "#34A87F", waste: "#D4892A", unmet: "#9A70C2", plan: "#ECE6DA", temp: "#9A70C2", band: "rgba(212, 137, 42, 0.22)", grid: "rgba(236, 230, 218, 0.08)", ring: "#1C221F" };
 
 const euro0 = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const euro = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
@@ -72,7 +72,7 @@ export function renderMonthly(svg, tooltip, months) {
     s += `<text x="${cx}" y="${top2 + h2 + 18}" text-anchor="middle">${monthLabel(m.month)}</text></g>`;
   });
   s += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${COLORS.waste}" stroke-width="2"/>`;
-  s += pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${COLORS.waste}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y - 10}" text-anchor="middle">${months[i].wastePct}%</text>`).join("");
+  s += pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="${COLORS.waste}" stroke="${COLORS.ring}" stroke-width="2"/><text x="${x}" y="${y - 10}" text-anchor="middle">${months[i].wastePct}%</text>`).join("");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = s;
   svg.setAttribute("aria-label", months.map((m) => `${monthLabel(m.month)}: revenue ${euro0.format(m.revenue)}, waste ${m.wastePct}%`).join("; "));
@@ -113,7 +113,7 @@ export function renderWeather(svg, tooltip, weatherMonths, salesMonths) {
     s += `<text x="${cx}" y="${top2 + h2 + 18}" text-anchor="middle">${monthLabel(m.month)}</text></g>`;
   });
   s += `<polyline points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${COLORS.temp}" stroke-width="2"/>`;
-  s += pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${COLORS.temp}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y - 9}" text-anchor="middle">${Math.round(weatherMonths[i].avgTempC)}°</text>`).join("");
+  s += pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${COLORS.temp}" stroke="${COLORS.ring}" stroke-width="2"/><text x="${x}" y="${y - 9}" text-anchor="middle">${Math.round(weatherMonths[i].avgTempC)}°</text>`).join("");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = s;
   svg.setAttribute("aria-label", weatherMonths.map((m) => `${monthLabel(m.month)}: ${m.avgTempC} °C, ${m.rainDays} rain days${sales[m.month] ? `, ${euro0.format(sales[m.month].avgDailyRevenue)} per day` : ""}`).join("; "));
@@ -141,7 +141,7 @@ export function renderOutlook(svg, tooltip, days) {
   days.forEach((d, i) => {
     const weekend = d.day === "Saturday" || d.day === "Sunday";
     s += hit(i, left + colW * i, colW, top - 6, h + 40);
-    s += `<circle cx="${x(i)}" cy="${y(d.revenue)}" r="${weekend ? 6 : 3.5}" fill="${weekend ? COLORS.waste : COLORS.plan}" stroke="#fff" stroke-width="2"/>`;
+    s += `<circle cx="${x(i)}" cy="${y(d.revenue)}" r="${weekend ? 6 : 3.5}" fill="${weekend ? COLORS.waste : COLORS.plan}" stroke="${COLORS.ring}" stroke-width="2"/>`;
     if (i % every === 0 || i === days.length - 1) s += `<text x="${x(i)}" y="${top + h + 18}" text-anchor="middle">${dayLabel(d.date)}</text>`;
     if (d.day === "Saturday") s += `<text x="${x(i)}" y="${top + h + 34}" text-anchor="middle">Sat</text>`;
     s += "</g>";
