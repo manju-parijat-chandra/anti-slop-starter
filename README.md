@@ -1,144 +1,161 @@
-# Anti-slop starter kit
+# Smart Bake Planner
 
-AI makes it easy to build something that looks finished and is wrong. This kit is a tiny
-business helper that cannot go live while it is wrong: every change runs the checks, and
-only a change that passes them is deployed.
+A one-minute evening log for an independent neighbourhood bakery or café. From today's closing
+notes it plans tomorrow's bake for four products, adjusted for weather, events and the bakery's
+surroundings, forecasts the sales in €, splits the bake into morning, lunch and evening waves,
+checks the pantry, re-plans the day shift by shift (11:00 and 15:00 check-ins), suggests an
+emergency re-bake when something sells out in the morning, raises a kitchen alert when an
+ingredient runs out, orders it from the nearest or cheapest supplier by urgency, opens and closes the day with a
+briefing and checklist, and shows 6 months of sales, 12 months of weather and a 30-day outlook.
 
-You need a GitHub account. You do not need to install anything for steps 1 to 5.
+It runs entirely in the browser on GitHub Pages: no server, no libraries, no external scripts.
+Every change runs the checks, and only a change that passes them goes live.
 
 ## What is in the box
 
 | Part | Where | What it does |
 | --- | --- | --- |
-| The helper | `site/` | A quote calculator for a painting business. `site/quote.js` holds the rules. |
-| The real cases | `cases/cases.json` | Jobs with the answer the owner confirmed. |
-| The checks | `checks/` | Run every case, scan the site for filler and leftovers, catch a changed answer, and test themselves. |
-| The pipeline | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys only when they pass. |
+| The rules | `site/planner.js`, `site/analytics.js`, `site/materials.js`, `site/vendors.js`, `site/briefing.js` | Bake quantities, location factor, € forecast, intraday waves, same-day re-bake, 30-day outlook, KPIs, recipes, the pantry check, kitchen alerts, supplier routing and the daily briefing. |
+| The page | `site/index.html`, `site/app.js`, `site/charts.js`, `site/styles.css` | Five tabs (below); the charts are plain SVG. |
+| The data | `site/history.js`, `site/dataset.js`, `site/data/` | 6 months of sales and 12 months of weather (demo data from a fixed-seed generator, ending with 14 hand-written days), demo pantry stock; the same workbook as `.xls` and `.csv`. |
+| The cases | `cases/cases.json` | 19 cases with the answer that was confirmed and who confirmed it. |
+| The checks | `checks/` | Run every case, sweep plans, re-bakes, shift check-ins, vendor orders, stock alerts, briefings and forecast bands for invariants, check the data files, scan the site for filler, catch a changed answer, and test themselves. |
+| The pipeline | `.github/workflows/pipeline.yml` | Runs the checks on every change. Deploys `site/` only when they pass. |
 | The hook | `.claude/settings.json` | Makes Claude Code run the checks after every edit and before it says "done". |
-| The rules | `CLAUDE.md` | What Claude must and must not do in this project. |
+| The rules for Claude | `CLAUDE.md` | What Claude must and must not do in this project. |
 
-## Step 1: make it yours (2 minutes)
+## Daily briefing & checklist
 
-1. Click **Use this template**, then **Create a new repository**.
-2. Give it a name, keep it **Public**, click **Create repository**.
+Above the tabs, a collapsible briefing with a switch:
 
-## Step 2: watch the pipeline (2 minutes)
+- 🌅 **Morning opening (05:30):** items to bake and € projected, weather / event / location,
+  the #1 morning priority (the largest morning batch), pantry shortages and deliveries arriving
+  before opening.
+- 🌙 **Post-shift closing (19:30):** today's sell-through, early sell-outs (before 16:00) and
+  waste warnings (same-day items over 15% left), tomorrow's #1 priority, and the overnight
+  restock orders (routed with the lead time from 19:30 to 06:00).
 
-1. Open the **Actions** tab of your new repository.
-2. Open the run called **Pipeline**. The **Checks** job turns green.
-3. Click **Checks**, then **Run every check**, and read the output: 4 of 4 cases correct.
-4. **Go live** is grey for now. It is skipped until you switch the site on in step 3.
+Each mode has a checklist of three standard tasks plus live ones from the current state (a 🔴
+task for every critical ingredient, a delivery to receive, an order to approve, leftovers to
+record). Quick-link buttons jump to the right tab; ticks are saved in the browser per day and
+mode, with a progress bar and a reset button.
 
-If there is no run yet, click **Pipeline** on the left, then **Run workflow**.
+## The five tabs
 
-## Step 3: go live (3 minutes)
+The tabs work with the keyboard (arrow keys, Home, End) and with links: `#log`, `#plan`,
+`#materials`, `#analytics`, `#data`.
 
-1. Open **Settings**, then **Pages**.
-2. Under **Source**, choose **GitHub Actions**.
-3. Go back to **Actions**, open **Pipeline**, click **Run workflow**.
-4. **Go live** now runs. When it is green, open the link shown on that job. That is your live helper.
+1. **Shift log & recovery:** a four-step loop through the day:
+   - 🌙 **Night before:** type or say the closing note ("Baked 120 croissants, sold out at 2 pm!
+     Sourdough 60 baked, 12 left. Rainy today, sunny Saturday tomorrow."). You get tomorrow's
+     full plan, the morning batch and the morning ingredients (with anything to order).
+   - 🌅 **After morning (11:00):** log the morning wave. You get the lunch batch to bake now and
+     the ingredients to pull, within the pantry stock.
+   - ☀️ **After lunch (15:00):** log the lunch wave (morning leftovers are carried in). You get
+     the evening batch and its ingredients.
+   - 📊 **Closing summary:** log the evening; the three waves add up to today's closing log,
+     which plans tomorrow.
 
-## Step 4: break it on purpose (5 minutes)
+   A **Next shift action** card under the note shows the batch, the ingredients and a button
+   that syncs Tab 2 and Tab 3 (pantry after the pull, same wave shown). Six demo scenarios are one
+   click away, including "11:00: morning croissant rush" and "15:00: rainy lunch slowdown". At
+   the night-before step, the emergency re-bake card covers anything that sold out before 11:30.
+2. **Tomorrow's bake & intraday waves:** the bakery's surroundings (residential, high street,
+   office district, train station), the weather / event / location multipliers, units and €
+   per product, a "Why this number?" card, and the Morning 06–11 / Lunch 11–15 / Evening 15–19
+   split with an All day / per-shift toggle.
+3. **Raw materials & pantry check:** ingredients for the day or one shift, editable stock, and
+   OK / Low Buffer / Order / Restock Needed per ingredient (after any emergency re-bake or
+   pulled batch). **Supplier orders** below it: every shortfall routed to the cheapest supplier
+   that delivers in time (under 2 h that is the nearest one), with arrival time, € cost and the
+   saving against rush city prices; switch the vendor per line, place the purchase order, and
+   mark it received when it arrives.
 
-1. Open `site/quote.js` and click the pencil.
-2. Change `VAT_RATE = 0.19` to `VAT_RATE = 0.91`. Click **Commit changes**.
-3. Open **Actions**. **Checks** turns red, and nothing after it runs.
-4. Reload your live helper. It still shows the right totals: the wrong version never went live.
-5. Change it back to `0.19` and commit. Green again, and deployed.
+   | Supplier | Distance | Delivers in | Price |
+   | --- | --- | --- | --- |
+   | City-Center Express Depot | 1.8 km | 45 min | +35% rush premium |
+   | Regional Metro Bakery Supply | 14 km | 4 h | standard |
+   | Franconia Bulk Mill & Dairy Co-op | 48 km | 24 h | −20% bulk discount |
 
-## Step 5: a new rule starts as a case (6 minutes)
+   **Kitchen stock alert:** whenever an ingredient is at 0 kg or short of tomorrow's morning
+   (critical) or full day (warning), a banner under the tabs names it and the baked goods it
+   blocks, with "Order now from the best vendor →", snooze and dismiss. The 🔔 bell shows the count.
+4. **Analytics:** 7-day KPIs; past 7 days → today → tomorrow; monthly revenue and waste
+   (3/6 months); temperature and rain vs. revenue per day (6/12 months); the 30-day revenue
+   outlook with a rain … sun band (7/14/30 days). Every chart has hover and keyboard tooltips.
+5. **Excel database:** export and import the workbook, and preview each of its five sheets:
+   Past_Sales_&_Weather, Weather_&_Sales_Forecast, Raw_Materials_&_Pantry, Weather_12M,
+   Forecast_30D.
 
-The owner tells you: "Jobs over 100 m² get 10% off the labour."
+## Run the checks
 
-1. Open `cases/cases.json`, click the pencil, and add this case before the final `]`.
-   Put a comma after the `}` of the case above it.
-
-   ```json
-   {
-     "name": "Big job: 10% off labour over 100 m²",
-     "input": { "areaM2": 120, "coats": 1, "distanceKm": 0 },
-     "expected": { "net": 1350.0, "vat": 256.5, "gross": 1606.5 },
-     "confirmedBy": "Owner, said in the interview"
-   }
-   ```
-
-2. Commit. The pipeline turns red: 4 of 5 correct. The helper does not know the rule yet.
-3. Now teach it. In `site/quote.js`, replace the line that starts with `const labourCents` with:
-
-   ```js
-   const fullLabourCents = Math.round(areaM2 * RATE_PER_M2_CENTS * coats);
-   const labourCents = areaM2 > 100 ? Math.round(fullLabourCents * 0.9) : fullLabourCents;
-   ```
-
-4. Commit. 5 of 5 correct, and the new rule is live.
-
-With Claude Code you skip step 3: you say "make the new case pass" and Claude writes it.
-The case is what keeps Claude honest.
-
-## Step 6: the hook, with Claude Code
-
-This step needs Claude Code and Node.js on your laptop.
-
-1. Clone your repository and open it in Claude Code.
-2. Ask for a change, for example: "Add a rule: weekend jobs cost 20% more."
-3. Watch what happens. After every edit the hook runs the checks. If Claude tries to finish
-   while a check is red, the hook sends it back to work with the failure in front of it.
-4. Claude will ask you for a confirmed case, because `CLAUDE.md` tells it not to invent one.
-
-Run the checks yourself at any time:
+You need Node.js 20 or newer. Nothing to install.
 
 ```
 node checks/all.mjs
 ```
 
-## Use it for your own business
+The last line must be `RESULT: all checks passed`.
 
-1. Replace the rules in `site/quote.js` and the page in `site/` with your own helper.
-2. Replace the cases in `cases/cases.json` with real cases from your business. Aim for five.
-   Each one needs an answer the business confirmed, and who confirmed it.
-3. The kit will not let the four painting cases vanish without a word. Say that you retired
-   them: replace the content of `cases/retired.json` with this.
+## Run the page locally
 
-   ```json
-   [
-     { "name": "Standard job: living room, two coats, nearby", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Small job: the minimum order applies", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Far away: travel is charged beyond 10 km", "agreedBy": "Our team: sample case, not our business" },
-     { "name": "Exactly at the free travel limit: no travel charge", "agreedBy": "Our team: sample case, not our business" }
-   ]
-   ```
+The page uses JavaScript modules, so open it through a local web server, not as a file:
 
-4. Keep the checks, the hook and the pipeline. Add checks; do not remove them.
-5. Fill in `PITCH.md` as you go.
+```
+cd site
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Go live on GitHub Pages
+
+1. Open **Settings**, then **Pages**. Under **Source**, choose **GitHub Actions**.
+2. Open **Actions**, then **Pipeline**, and click **Run workflow**.
+3. When **Go live** is green, open the link shown on that job.
+
+If **Go live** stays grey, the site is switched off (step 1). If **Pages** offers no
+**GitHub Actions** source, the repository is private: make it public in **Settings**.
+
+## Change a rule
+
+1. Add a case to `cases/cases.json` with the answer the business confirmed and who confirmed it
+   in `confirmedBy`. A case has a `kind`: `plan`, `analytics`, `liveUpdate`, `materials`,
+   `locations`, `recovery`, `dataset`, `rolling`, `vendors`, `alerts` or `briefing`.
+2. Run `node checks/all.mjs` and watch the new case fail.
+3. Change the rule in `site/planner.js`, `site/analytics.js` or `site/materials.js` until every
+   case passes.
+4. If you changed the seeded data in `site/history.js` or `site/dataset.js` (or a rule the
+   generator uses), run `node tools/build-data.mjs` to rebuild the files in `site/data/`.
+
+To see the safety net work, change `SELL_OUT_BOOST = 125` to `152` in `site/planner.js` and run
+the checks: 8 of the 19 cases turn red, and the pipeline would refuse to deploy. Change it back.
 
 ## What the checks refuse
 
 | Line in the output | What it means | What to do |
 | --- | --- | --- |
-| `WRONG` | A case gives a different answer from the one the business confirmed. | Fix the helper, not the case. |
+| `WRONG` | A case or an invariant gives a different answer from the confirmed one, or the data files disagree with the app. | Fix the rule (or rebuild the data), not the case. |
 | `MOVED` | A confirmed answer changed with no new confirmation, or a case vanished. | Put it back, or say who confirmed the change. |
 | `SLOP` | Filler or an unfinished marker is on a page a customer sees. | Finish the text or remove it. |
 | `BROKEN` | A check was weakened or crashed. | Repair the check. A check that cannot fail proves nothing. |
 
-## When something goes wrong
+## What it does not do
 
-- **"cases/cases.json is not valid JSON"**: a comma is missing between two cases, or there is one
-  too many after the last one. The message gives the line.
-- **No run in the Actions tab**: click **Pipeline** on the left, then **Run workflow**.
-- **Go live stays grey**: the site is switched off. Do step 3. If **Pages** offers no
-  **GitHub Actions** source, the repository is private: make it public in **Settings**.
-- **Checks are red and you do not know why**: open the run, click **Checks**, then
-  **Run every check**. Every problem is one line that says what is wrong.
-- **The hook does nothing in Claude Code**: it needs Node.js. Run `node --version`. Then run
-  `node checks/all.mjs` yourself; the pipeline runs the same checks either way.
-
-## What this kit does not do
-
-- It does not call an AI model while the helper runs. If your helper does, keep the key off
-  the page and out of the repository.
-- The slop scan only finds known markers. It does not judge whether your text is good.
-- The cases only prove what they cover. A rule with no case is unchecked.
+- No bakery owner has confirmed the numbers yet: baselines, unit costs, recipes, wave shares,
+  location factors, the re-bake rule and pantry levels are the team's demo assumptions (see `PITCH.md`).
+- The 6 months of sales and 12 months of weather are generated demo data, not records.
+- Purchase orders are recorded in this browser only; nothing is sent to a supplier. Prices are
+  demo prices per kg, with no delivery fees, pack sizes or opening hours.
+- Shift check-ins are kept in this browser for the current day only; they are not in the
+  Excel workbook. Only the closing log they add up to is.
+- The 30-day outlook knows no holidays or closing days (it plans Christmas Day like any Friday)
+  and uses month averages for the weather.
+- Logs and pantry stock are saved only in the browser that entered them. Export to keep a copy.
+- Pantry stock is not reduced automatically after a bake day; the baker updates it.
+- Weather is entered by the baker; there is no live weather feed.
+- Import reads the app's own `.xls` (Excel XML) and `.csv` files. Save a binary `.xlsx` as CSV first.
 
 ## Licence
 
-MIT. See `LICENSE`. Copy it, change it, use it for your own projects.
+MIT. See `LICENSE`.

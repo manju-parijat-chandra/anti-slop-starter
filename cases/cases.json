@@ -1,26 +1,1360 @@
 [
   {
-    "name": "Standard job: living room, two coats, nearby",
-    "input": { "areaM2": 40, "coats": 2, "distanceKm": 5 },
-    "expected": { "net": 1000.0, "vat": 190.0, "gross": 1190.0 },
-    "confirmedBy": "Owner, from last month's invoice for a comparable job"
+    "name": "1. Normal dry Tuesday baseline",
+    "input": {
+      "kind": "plan",
+      "tomorrow": {
+        "day": "Tuesday",
+        "weather": "clear",
+        "event": "normal"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 60,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 10,
+          "soldOutAt": null
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 30,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "sourdoughBake": 60,
+      "croissantBake": 120,
+      "cinnamonBake": 50,
+      "biscottiBake": 30,
+      "revenue": 1129,
+      "bestCase": 1129,
+      "netMargin": 737
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
   },
   {
-    "name": "Small job: the minimum order applies",
-    "input": { "areaM2": 8, "coats": 1, "distanceKm": 5 },
-    "expected": { "net": 150.0, "vat": 28.5, "gross": 178.5 },
-    "confirmedBy": "Owner: 'I never leave the workshop for less than 150 net'"
+    "name": "2. Rainy Wednesday drop: weather x0.80",
+    "input": {
+      "kind": "plan",
+      "tomorrow": {
+        "day": "Wednesday",
+        "weather": "rain",
+        "event": "normal"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 60,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 10,
+          "soldOutAt": null
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 30,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "sourdoughBake": 50,
+      "croissantBake": 95,
+      "cinnamonBake": 40,
+      "biscottiBake": 25,
+      "revenue": 900,
+      "bestCase": 918.5,
+      "netMargin": 581
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
   },
   {
-    "name": "Far away: travel is charged beyond 10 km",
-    "input": { "areaM2": 60, "coats": 1, "distanceKm": 30 },
-    "expected": { "net": 762.0, "vat": 144.78, "gross": 906.78 },
-    "confirmedBy": "Owner, worked through on paper during the interview"
+    "name": "3. Censored demand: croissants sold out at 14:00 get the +25% boost",
+    "input": {
+      "kind": "plan",
+      "tomorrow": {
+        "day": "Thursday",
+        "weather": "clear",
+        "event": "normal"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 60,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 0,
+          "soldOutAt": "14:00"
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 30,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "croissantBake": 150,
+      "croissantRevenue": 480,
+      "sourdoughBake": 60,
+      "revenue": 1225
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
   },
   {
-    "name": "Exactly at the free travel limit: no travel charge",
-    "input": { "areaM2": 25, "coats": 2, "distanceKm": 10 },
-    "expected": { "net": 625.0, "vat": 118.75, "gross": 743.75 },
-    "confirmedBy": "Owner: 'up to and including 10 km is free'"
+    "name": "4. Perishable waste trim: sourdough 20% left is trimmed, biscotti stays steady",
+    "input": {
+      "kind": "plan",
+      "tomorrow": {
+        "day": "Thursday",
+        "weather": "clear",
+        "event": "normal"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 60,
+          "leftover": 12,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 10,
+          "soldOutAt": null
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 30,
+          "leftover": 6,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "sourdoughBake": 50,
+      "biscottiBake": 30,
+      "sourdoughRevenue": 325,
+      "revenue": 1064
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "5. Weekend rush: Friday sell-out + sunny Saturday market",
+    "input": {
+      "kind": "plan",
+      "tomorrow": {
+        "day": "Saturday",
+        "weather": "sunny",
+        "event": "market"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 80,
+          "leftover": 8,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 160,
+          "leftover": 0,
+          "soldOutAt": "13:00"
+        },
+        "cinnamon": {
+          "baked": 70,
+          "leftover": 7,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 40,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "croissantBake": 275,
+      "sourdoughBake": 110,
+      "cinnamonBake": 95,
+      "biscottiBake": 55,
+      "revenue": 2258.5,
+      "netMargin": 1475
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "6. 7-day KPIs: sell-through, waste prevented, missed sales recovered",
+    "input": {
+      "kind": "analytics",
+      "days": [
+        {
+          "date": "2026-11-16",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 60,
+              "leftover": 6,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 120,
+              "leftover": 0,
+              "soldOutAt": "13:00"
+            },
+            "cinnamon": {
+              "baked": 50,
+              "leftover": 5,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 30,
+              "leftover": 3,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-11-17",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 60,
+              "leftover": 15,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 150,
+              "leftover": 10,
+              "soldOutAt": null
+            },
+            "cinnamon": {
+              "baked": 50,
+              "leftover": 5,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 30,
+              "leftover": 3,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-11-18",
+          "weather": "rain",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 40,
+              "leftover": 2,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 95,
+              "leftover": 5,
+              "soldOutAt": null
+            },
+            "cinnamon": {
+              "baked": 40,
+              "leftover": 2,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 25,
+              "leftover": 2,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-11-19",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 60,
+              "leftover": 5,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 120,
+              "leftover": 8,
+              "soldOutAt": null
+            },
+            "cinnamon": {
+              "baked": 50,
+              "leftover": 10,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 30,
+              "leftover": 3,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-11-20",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 80,
+              "leftover": 4,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 160,
+              "leftover": 0,
+              "soldOutAt": "14:00"
+            },
+            "cinnamon": {
+              "baked": 60,
+              "leftover": 3,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 40,
+              "leftover": 4,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-11-21",
+          "weather": "sunny",
+          "event": "market",
+          "products": {
+            "sourdough": {
+              "baked": 110,
+              "leftover": 5,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 275,
+              "leftover": 15,
+              "soldOutAt": null
+            },
+            "cinnamon": {
+              "baked": 95,
+              "leftover": 5,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 55,
+              "leftover": 5,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-11-22",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 80,
+              "leftover": 6,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 160,
+              "leftover": 10,
+              "soldOutAt": null
+            },
+            "cinnamon": {
+              "baked": 70,
+              "leftover": 4,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 40,
+              "leftover": 8,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-11-23",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 60,
+              "leftover": 4,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 120,
+              "leftover": 6,
+              "soldOutAt": null
+            },
+            "cinnamon": {
+              "baked": 50,
+              "leftover": 3,
+              "soldOutAt": null
+            },
+            "biscotti": {
+              "baked": 30,
+              "leftover": 2,
+              "soldOutAt": null
+            }
+          }
+        }
+      ]
+    },
+    "expected": {
+      "daysCounted": 7,
+      "sellThroughPct": 93.1,
+      "wastePreventedUnits": 20,
+      "wastePreventedEur": 36,
+      "missedSalesRecoveredUnits": 60,
+      "missedSalesRecoveredEur": 192
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "7. Sales forecast in EUR: projected, best case and net margin on a holiday Monday",
+    "input": {
+      "kind": "plan",
+      "tomorrow": {
+        "day": "Monday",
+        "weather": "cloudy",
+        "event": "holiday"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 80,
+          "leftover": 8,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 160,
+          "leftover": 12,
+          "soldOutAt": null
+        },
+        "cinnamon": {
+          "baked": 70,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 40,
+          "leftover": 5,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "cinnamonBake": 60,
+      "cinnamonRevenue": 218.5,
+      "revenue": 1298.35,
+      "bestCase": 1323.5,
+      "netMargin": 838.85
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "8. Live update: logging an early croissant sell-out raises tomorrow's units and revenue",
+    "input": {
+      "kind": "liveUpdate",
+      "tomorrow": {
+        "day": "Wednesday",
+        "weather": "clear",
+        "event": "normal"
+      },
+      "before": {
+        "sourdough": {
+          "baked": 60,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 30,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      },
+      "after": {
+        "sourdough": {
+          "baked": 60,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 0,
+          "soldOutAt": "14:30"
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 30,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "croissantBakeBefore": 120,
+      "croissantBakeAfter": 150,
+      "croissantRevenueBefore": 384,
+      "croissantRevenueAfter": 480,
+      "revenueBefore": 1129,
+      "revenueAfter": 1225
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "9. Raw materials for the Saturday market plan: butter runs short, starter has a low buffer",
+    "input": {
+      "kind": "materials",
+      "tomorrow": {
+        "day": "Saturday",
+        "weather": "sunny",
+        "event": "market"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 80,
+          "leftover": 8,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 160,
+          "leftover": 0,
+          "soldOutAt": "13:00"
+        },
+        "cinnamon": {
+          "baked": 70,
+          "leftover": 7,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 40,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      },
+      "stockKg": {
+        "breadFlour": 75,
+        "seaSalt": 5,
+        "starter": 10.5,
+        "pastryFlour": 50,
+        "butter": 10,
+        "sugar": 15,
+        "cinnamon": 1,
+        "yeast": 1.5,
+        "almonds": 3
+      }
+    },
+    "expected": {
+      "breadFlourNeedKg": 49.5,
+      "seaSaltNeedKg": 1.1,
+      "starterNeedKg": 9.9,
+      "pastryFlourNeedKg": 31.525,
+      "butterNeedKg": 12.9,
+      "sugarNeedKg": 6.385,
+      "cinnamonNeedKg": 0.38,
+      "yeastNeedKg": 0.74,
+      "almondsNeedKg": 1.65,
+      "butterStatus": "restock",
+      "butterRestockKg": 2.9,
+      "starterStatus": "low",
+      "breadFlourStatus": "ok",
+      "pastryFlourStatus": "ok",
+      "restockCount": 1,
+      "lowCount": 1
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "10. Intraday waves add up to the bake; an early croissant sell-out shifts 10 points from morning to lunch and evening",
+    "input": {
+      "kind": "plan",
+      "tomorrow": {
+        "day": "Thursday",
+        "weather": "clear",
+        "event": "normal"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 60,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 0,
+          "soldOutAt": "14:00"
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 30,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      }
+    },
+    "expected": {
+      "croissantBake": 150,
+      "croissantMorning": 67,
+      "croissantLunch": 53,
+      "croissantEvening": 30,
+      "sourdoughMorning": 30,
+      "sourdoughLunch": 21,
+      "sourdoughEvening": 9,
+      "cinnamonMorning": 12,
+      "cinnamonLunch": 23,
+      "cinnamonEvening": 15,
+      "biscottiMorning": 7,
+      "biscottiLunch": 11,
+      "biscottiEvening": 12,
+      "morningTotal": 116,
+      "lunchTotal": 108,
+      "eveningTotal": 66,
+      "totalBake": 290
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "11. Location: a Saturday at a train station (x1.25) vs. an office district (x0.75 at the weekend)",
+    "input": {
+      "kind": "locations",
+      "tomorrow": {
+        "day": "Saturday",
+        "weather": "clear",
+        "event": "normal"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 80,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 160,
+          "leftover": 10,
+          "soldOutAt": null
+        },
+        "cinnamon": {
+          "baked": 70,
+          "leftover": 5,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 40,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      },
+      "locations": [
+        "transit_hub",
+        "office_district"
+      ]
+    },
+    "expected": {
+      "transit_hub.sourdoughBake": 100,
+      "transit_hub.croissantBake": 200,
+      "transit_hub.cinnamonBake": 90,
+      "transit_hub.biscottiBake": 50,
+      "transit_hub.revenue": 1897.5,
+      "transit_hub.sourdoughMorning": 55,
+      "transit_hub.sourdoughLunch": 25,
+      "transit_hub.sourdoughEvening": 20,
+      "office_district.sourdoughBake": 60,
+      "office_district.croissantBake": 120,
+      "office_district.cinnamonBake": 55,
+      "office_district.biscottiBake": 30,
+      "office_district.revenue": 1138.5,
+      "office_district.croissantMorning": 72,
+      "office_district.croissantLunch": 42,
+      "office_district.croissantEvening": 6
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "12. Same-day recovery: croissants gone at 10:30, at 12:00 re-bake 27 for lunch and 15 for the evening (butter caps it at 42)",
+    "input": {
+      "kind": "recovery",
+      "now": "12:00",
+      "day": "Friday",
+      "location": "high_street",
+      "today": {
+        "sourdough": {
+          "baked": 80,
+          "leftover": 6,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 120,
+          "leftover": 0,
+          "soldOutAt": "10:30"
+        },
+        "cinnamon": {
+          "baked": 50,
+          "leftover": 0,
+          "soldOutAt": "12:00"
+        },
+        "biscotti": {
+          "baked": 40,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      },
+      "stockKg": {
+        "breadFlour": 75,
+        "seaSalt": 5,
+        "starter": 10.5,
+        "pastryFlour": 50,
+        "butter": 1.5,
+        "sugar": 15,
+        "cinnamon": 1,
+        "yeast": 1.5,
+        "almonds": 3
+      }
+    },
+    "expected": {
+      "croissantRebakeLunch": 27,
+      "croissantRebakeEvening": 15,
+      "croissantRebakeTotal": 42,
+      "croissantCappedBy": "European Butter",
+      "cinnamonRebakeTotal": 0,
+      "sourdoughRebakeTotal": 0,
+      "rebakeTotal": 42,
+      "rebakeRevenue": 134.4,
+      "butterUsedKg": 1.47
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "13. Dataset maths: monthly sales summary, monthly weather, and a 2-day seasonal forecast with its rain/sun band",
+    "input": {
+      "kind": "dataset",
+      "sales": [
+        {
+          "date": "2026-06-01",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 50,
+              "leftover": 5,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 100,
+              "leftover": 10,
+              "soldOutAt": null
+            }
+          }
+        },
+        {
+          "date": "2026-06-02",
+          "weather": "clear",
+          "event": "normal",
+          "products": {
+            "sourdough": {
+              "baked": 50,
+              "leftover": 10,
+              "soldOutAt": null
+            },
+            "croissant": {
+              "baked": 100,
+              "leftover": 0,
+              "soldOutAt": "15:00"
+            }
+          }
+        },
+        {
+          "date": "2026-07-01",
+          "weather": "sunny",
+          "event": "normal",
+          "products": {
+            "croissant": {
+              "baked": 120,
+              "leftover": 12,
+              "soldOutAt": null
+            }
+          }
+        }
+      ],
+      "weather": [
+        {
+          "date": "2025-11-29",
+          "condition": "storm",
+          "tempC": 3,
+          "precipMm": 18
+        },
+        {
+          "date": "2025-11-30",
+          "condition": "cloudy",
+          "tempC": 7,
+          "precipMm": 0
+        },
+        {
+          "date": "2025-12-01",
+          "condition": "rain",
+          "tempC": 4,
+          "precipMm": 6
+        },
+        {
+          "date": "2025-12-02",
+          "condition": "clear",
+          "tempC": 6,
+          "precipMm": 0
+        },
+        {
+          "date": "2025-12-03",
+          "condition": "sunny",
+          "tempC": 8,
+          "precipMm": 0
+        }
+      ],
+      "forecast": {
+        "start": "2026-12-05",
+        "days": 2,
+        "location": "high_street"
+      }
+    },
+    "expected": {
+      "sales.2026-06.revenue": 1160.5,
+      "sales.2026-06.wastePct": 8.3,
+      "sales.2026-06.avgDailyRevenue": 580.25,
+      "sales.2026-07.revenue": 345.6,
+      "sales.2026-07.wastePct": 10,
+      "salesTotalRevenue": 1506.1,
+      "weather.2025-11.avgTempC": 5,
+      "weather.2025-11.rainDays": 1,
+      "weather.2025-11.precipMm": 18,
+      "weather.2025-12.avgTempC": 6,
+      "weather.2025-12.rainDays": 1,
+      "weather.2025-12.avgFactor": 0.97,
+      "forecast.2026-12-05.units": 425,
+      "forecast.2026-12-05.revenue": 1827.58,
+      "forecast.2026-12-05.low": 1518,
+      "forecast.2026-12-05.high": 2082.5,
+      "forecast.2026-12-06.revenue": 1471.82,
+      "forecastTotalRevenue": 3299.4
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "14. 11:00 check-in: croissants sold out at 10:15 (lunch x1.25), sourdough 25% left (lunch x0.85 minus the 8 on the shelf), lunch ingredients",
+    "input": {
+      "kind": "rolling",
+      "stage": "after_morning",
+      "baseDay": {
+        "tomorrow": {
+          "day": "Thursday",
+          "weather": "clear",
+          "event": "normal",
+          "location": "high_street"
+        },
+        "today": {
+          "sourdough": {
+            "baked": 60,
+            "leftover": 6,
+            "soldOutAt": null
+          },
+          "croissant": {
+            "baked": 120,
+            "leftover": 10,
+            "soldOutAt": null
+          },
+          "cinnamon": {
+            "baked": 50,
+            "leftover": 5,
+            "soldOutAt": null
+          },
+          "biscotti": {
+            "baked": 30,
+            "leftover": 4,
+            "soldOutAt": null
+          }
+        }
+      },
+      "shiftLog": {
+        "weatherNow": "clear",
+        "products": {
+          "sourdough": {
+            "carriedIn": 0,
+            "baked": 32,
+            "sold": 24,
+            "leftover": 8,
+            "soldOutAt": null
+          },
+          "croissant": {
+            "carriedIn": 0,
+            "baked": 66,
+            "sold": 66,
+            "leftover": 0,
+            "soldOutAt": "10:15"
+          },
+          "cinnamon": {
+            "carriedIn": 0,
+            "baked": 12,
+            "sold": 11,
+            "leftover": 1,
+            "soldOutAt": null
+          },
+          "biscotti": {
+            "carriedIn": 0,
+            "baked": 7,
+            "sold": 5,
+            "leftover": 2,
+            "soldOutAt": null
+          }
+        }
+      },
+      "stockKg": {
+        "breadFlour": 75,
+        "seaSalt": 5,
+        "starter": 10.5,
+        "pastryFlour": 50,
+        "butter": 10,
+        "sugar": 15,
+        "cinnamon": 1,
+        "yeast": 1.5,
+        "almonds": 3
+      }
+    },
+    "expected": {
+      "croissantLunchPlanned": 36,
+      "croissantLunchTarget": 45,
+      "croissantLunchBake": 45,
+      "sourdoughLunchPlanned": 21,
+      "sourdoughLunchTarget": 18,
+      "sourdoughLunchBake": 10,
+      "cinnamonLunchBake": 22,
+      "biscottiLunchBake": 9,
+      "lunchBakeTotal": 86,
+      "breadFlourLunchKg": 4.5,
+      "starterLunchKg": 0.9,
+      "pastryFlourLunchKg": 5.675,
+      "butterLunchKg": 2.24,
+      "sugarLunchKg": 1.161,
+      "yeastLunchKg": 0.134,
+      "almondsLunchKg": 0.27
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "15. 15:00 check-in: rain now (x0.80 vs. clear) and 30% of lunch stock left: evening trimmed x0.85 minus what is on the shelf, evening ingredients",
+    "input": {
+      "kind": "rolling",
+      "stage": "after_lunch",
+      "baseDay": {
+        "tomorrow": {
+          "day": "Thursday",
+          "weather": "clear",
+          "event": "normal",
+          "location": "high_street"
+        },
+        "today": {
+          "sourdough": {
+            "baked": 60,
+            "leftover": 6,
+            "soldOutAt": null
+          },
+          "croissant": {
+            "baked": 120,
+            "leftover": 10,
+            "soldOutAt": null
+          },
+          "cinnamon": {
+            "baked": 50,
+            "leftover": 5,
+            "soldOutAt": null
+          },
+          "biscotti": {
+            "baked": 30,
+            "leftover": 4,
+            "soldOutAt": null
+          }
+        }
+      },
+      "shiftLog": {
+        "weatherNow": "rain",
+        "products": {
+          "sourdough": {
+            "carriedIn": 2,
+            "baked": 8,
+            "sold": 7,
+            "leftover": 3,
+            "soldOutAt": null
+          },
+          "croissant": {
+            "carriedIn": 0,
+            "baked": 20,
+            "sold": 14,
+            "leftover": 6,
+            "soldOutAt": null
+          },
+          "cinnamon": {
+            "carriedIn": 0,
+            "baked": 20,
+            "sold": 14,
+            "leftover": 6,
+            "soldOutAt": null
+          },
+          "biscotti": {
+            "carriedIn": 1,
+            "baked": 9,
+            "sold": 7,
+            "leftover": 3,
+            "soldOutAt": null
+          }
+        }
+      },
+      "stockKg": {
+        "breadFlour": 75,
+        "seaSalt": 5,
+        "starter": 10.5,
+        "pastryFlour": 50,
+        "butter": 10,
+        "sugar": 15,
+        "cinnamon": 1,
+        "yeast": 1.5,
+        "almonds": 3
+      }
+    },
+    "expected": {
+      "eveningPlannedTotal": 54,
+      "sourdoughEveningTarget": 6,
+      "sourdoughEveningBake": 3,
+      "croissantEveningPlanned": 18,
+      "croissantEveningTarget": 12,
+      "croissantEveningBake": 6,
+      "cinnamonEveningTarget": 10,
+      "cinnamonEveningBake": 4,
+      "biscottiEveningTarget": 10,
+      "biscottiEveningBake": 7,
+      "eveningBakeTotal": 20,
+      "breadFlourEveningKg": 1.35,
+      "pastryFlourEveningKg": 1.48,
+      "butterEveningKg": 0.465,
+      "sugarEveningKg": 0.435,
+      "almondsEveningKg": 0.21
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "16. Vendor routing for 2.9 kg butter: under 2 h -> City-Center (nearest, +35%); 6 h -> Regional; 24 h -> Franconia (cheapest, EUR 13.56 saved)",
+    "input": {
+      "kind": "vendors",
+      "shortfalls": [
+        {
+          "ingredient": "butter",
+          "kg": 2.9
+        }
+      ],
+      "scenarios": [
+        {
+          "label": "rush",
+          "now": "05:00",
+          "leadHours": 1.5
+        },
+        {
+          "label": "midday",
+          "now": "09:00",
+          "leadHours": 6
+        },
+        {
+          "label": "overnight",
+          "now": "20:00",
+          "leadHours": 24
+        }
+      ]
+    },
+    "expected": {
+      "rush.mode": "emergency",
+      "rush.butterVendor": "City-Center Express Depot",
+      "rush.butterCost": 33.28,
+      "rush.butterArrives": "05:45",
+      "rush.butterSaving": 0,
+      "midday.mode": "standard",
+      "midday.butterVendor": "Regional Metro Bakery Supply",
+      "midday.butterCost": 24.65,
+      "midday.butterArrives": "13:00",
+      "midday.butterSaving": 8.63,
+      "overnight.mode": "planned",
+      "overnight.butterVendor": "Franconia Bulk Mill & Dairy Co-op",
+      "overnight.butterCost": 19.72,
+      "overnight.butterArrives": "20:00 (+1 day)",
+      "overnight.butterSaving": 13.56
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "17. Kitchen alert: butter at 0 kg is critical and blocks 275 croissants, 95 cinnamon buns, 55 biscotti; almonds at 1 kg cover the morning only (warning, 22 biscotti blocked)",
+    "input": {
+      "kind": "alerts",
+      "tomorrow": {
+        "day": "Saturday",
+        "weather": "sunny",
+        "event": "market",
+        "location": "high_street"
+      },
+      "today": {
+        "sourdough": {
+          "baked": 80,
+          "leftover": 8,
+          "soldOutAt": null
+        },
+        "croissant": {
+          "baked": 160,
+          "leftover": 0,
+          "soldOutAt": "13:00"
+        },
+        "cinnamon": {
+          "baked": 70,
+          "leftover": 7,
+          "soldOutAt": null
+        },
+        "biscotti": {
+          "baked": 40,
+          "leftover": 4,
+          "soldOutAt": null
+        }
+      },
+      "stockKg": {
+        "breadFlour": 75,
+        "seaSalt": 5,
+        "starter": 10.5,
+        "pastryFlour": 50,
+        "butter": 0,
+        "sugar": 15,
+        "cinnamon": 1,
+        "yeast": 1.5,
+        "almonds": 1
+      }
+    },
+    "expected": {
+      "topLevel": "critical",
+      "alertCount": 2,
+      "butterAlert": "critical",
+      "butterShortKg": 12.9,
+      "butterBlocks.croissant": 275,
+      "butterBlocks.cinnamon": 95,
+      "butterBlocks.biscotti": 55,
+      "almondsAlert": "warning",
+      "almondsShortKg": 0.7,
+      "almondsBlocks.biscotti": 22,
+      "starterAlert": null,
+      "breadFlourAlert": null
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "18. Morning briefing: 535 items / EUR 2,258.50 today, croissants first (124 in the morning wave), butter at 0 kg injects a critical pantry task, yeast delivery before opening",
+    "input": {
+      "kind": "briefing",
+      "mode": "morning",
+      "dayPlan": {
+        "tomorrow": {
+          "day": "Saturday",
+          "weather": "sunny",
+          "event": "market",
+          "location": "high_street"
+        },
+        "today": {
+          "sourdough": {
+            "baked": 80,
+            "leftover": 8,
+            "soldOutAt": null
+          },
+          "croissant": {
+            "baked": 160,
+            "leftover": 0,
+            "soldOutAt": "13:00"
+          },
+          "cinnamon": {
+            "baked": 70,
+            "leftover": 7,
+            "soldOutAt": null
+          },
+          "biscotti": {
+            "baked": 40,
+            "leftover": 4,
+            "soldOutAt": null
+          }
+        }
+      },
+      "stockKg": {
+        "breadFlour": 75,
+        "seaSalt": 5,
+        "starter": 10.5,
+        "pastryFlour": 50,
+        "butter": 0,
+        "sugar": 15,
+        "cinnamon": 1,
+        "yeast": 1.5,
+        "almonds": 3
+      },
+      "incomingOrders": [
+        {
+          "ingredient": "yeast",
+          "name": "Yeast",
+          "kg": 0.5,
+          "vendorName": "City-Center Express Depot",
+          "arriveDate": "2026-11-28",
+          "arriveTime": "05:40",
+          "status": "incoming"
+        }
+      ],
+      "shiftState": {
+        "date": "2026-11-28"
+      }
+    },
+    "expected": {
+      "totalBake": 535,
+      "revenue": 2258.5,
+      "morningTotal": 215,
+      "priority": "Croissants",
+      "priorityMorningUnits": 124,
+      "criticalCount": 1,
+      "deliveriesBeforeOpening": 1,
+      "hasCriticalTask": true,
+      "taskIds": "oven,pantry,front,alert-butter,delivery-yeast"
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
+  },
+  {
+    "name": "19. Closing briefing: 93.8% sell-through, sourdough waste warning, croissants sold out early; tomorrow croissants first (90), overnight butter order 4.4 kg from Regional (EUR 37.40, 23:30)",
+    "input": {
+      "kind": "briefing",
+      "mode": "closing",
+      "dayPlan": {
+        "tomorrow": {
+          "day": "Sunday",
+          "weather": "clear",
+          "event": "normal",
+          "location": "high_street"
+        },
+        "today": {
+          "sourdough": {
+            "baked": 110,
+            "leftover": 22,
+            "soldOutAt": null
+          },
+          "croissant": {
+            "baked": 275,
+            "leftover": 0,
+            "soldOutAt": "13:30"
+          },
+          "cinnamon": {
+            "baked": 95,
+            "leftover": 5,
+            "soldOutAt": null
+          },
+          "biscotti": {
+            "baked": 55,
+            "leftover": 6,
+            "soldOutAt": null
+          }
+        }
+      },
+      "stockKg": {
+        "breadFlour": 75,
+        "seaSalt": 5,
+        "starter": 10.5,
+        "pastryFlour": 50,
+        "butter": 5,
+        "sugar": 15,
+        "cinnamon": 1,
+        "yeast": 1.5,
+        "almonds": 3
+      },
+      "incomingOrders": [],
+      "shiftState": {
+        "date": "2026-11-28",
+        "today": {
+          "sourdough": {
+            "baked": 110,
+            "leftover": 22,
+            "soldOutAt": null
+          },
+          "croissant": {
+            "baked": 275,
+            "leftover": 0,
+            "soldOutAt": "13:30"
+          },
+          "cinnamon": {
+            "baked": 95,
+            "leftover": 5,
+            "soldOutAt": null
+          },
+          "biscotti": {
+            "baked": 55,
+            "leftover": 6,
+            "soldOutAt": null
+          }
+        }
+      }
+    },
+    "expected": {
+      "unitsBaked": 535,
+      "unitsSold": 502,
+      "leftover": 33,
+      "sellThroughPct": 93.8,
+      "wasteWarnings": "Sourdough Loaves",
+      "earlySellOuts": "Croissants",
+      "tomorrowTotalBake": 380,
+      "tomorrowRevenue": 1568,
+      "tomorrowPriority": "Croissants",
+      "tomorrowPriorityMorningUnits": 90,
+      "restockCount": 1,
+      "butterRestockKg": 4.4,
+      "butterRestockVendor": "Regional Metro Bakery Supply",
+      "butterRestockCost": 37.4,
+      "butterRestockArrives": "23:30",
+      "taskIds": "log,count,starter,order-butter,waste-sourdough"
+    },
+    "confirmedBy": "Team spec for the hackathon demo (rules from our brief); not yet checked by a bakery owner"
   }
 ]

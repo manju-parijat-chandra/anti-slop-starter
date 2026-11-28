@@ -3,42 +3,420 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Quote helper</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Smart Bake Planner: tomorrow's bake in one minute</title>
+    <meta name="description" content="A one-minute evening log for neighbourhood bakeries: tomorrow's bake quantities, sales forecast and waste, from today's closing notes." />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <header class="hero">
+      <svg class="hero-art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="oven" cx="78%" cy="30%" r="70%">
+            <stop offset="0" stop-color="#7a3d12" />
+            <stop offset="0.45" stop-color="#4a2a17" />
+            <stop offset="1" stop-color="#1c120c" />
+          </radialGradient>
+          <linearGradient id="crust" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e6a259" />
+            <stop offset="1" stop-color="#9c5a22" />
+          </linearGradient>
+          <linearGradient id="flake" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f2be6e" />
+            <stop offset="1" stop-color="#b8661f" />
+          </linearGradient>
+          <g id="wheat">
+            <path d="M0 0 C 4 -60, 4 -120, 0 -180" stroke="#e9c07a" stroke-width="3" fill="none" />
+            <g fill="#e9c07a">
+              <ellipse cx="-8" cy="-150" rx="6" ry="14" transform="rotate(-25 -8 -150)" />
+              <ellipse cx="8" cy="-140" rx="6" ry="14" transform="rotate(25 8 -140)" />
+              <ellipse cx="-8" cy="-122" rx="6" ry="14" transform="rotate(-25 -8 -122)" />
+              <ellipse cx="8" cy="-112" rx="6" ry="14" transform="rotate(25 8 -112)" />
+              <ellipse cx="-8" cy="-94" rx="6" ry="14" transform="rotate(-25 -8 -94)" />
+              <ellipse cx="8" cy="-84" rx="6" ry="14" transform="rotate(25 8 -84)" />
+              <ellipse cx="0" cy="-176" rx="5" ry="13" />
+            </g>
+          </g>
+        </defs>
+        <rect width="1200" height="420" fill="url(#oven)" />
+        <g opacity="0.14">
+          <use href="#wheat" transform="translate(70 430) rotate(-12)" />
+          <use href="#wheat" transform="translate(110 440) rotate(4)" />
+          <use href="#wheat" transform="translate(150 430) rotate(16)" />
+          <use href="#wheat" transform="translate(560 450) rotate(-8) scale(0.8)" />
+        </g>
+        <g transform="translate(800 250)">
+          <ellipse cx="0" cy="110" rx="330" ry="26" fill="#000" opacity="0.35" />
+          <path d="M-210 100 C -230 20, -140 -40, -30 -40 C 80 -40, 170 10, 150 100 Z" fill="url(#crust)" />
+          <path d="M-150 10 l60 -22 M-90 -8 l60 -18 M-30 -18 l60 -10 M40 -14 l50 4" stroke="#f6d9a6" stroke-width="7" stroke-linecap="round" opacity="0.8" />
+          <g transform="translate(210 70) rotate(-10)">
+            <path d="M-110 20 C -90 -30, -40 -55, 0 -55 C 40 -55, 90 -30, 110 20 C 70 5, 40 -2, 0 -2 C -40 -2, -70 5, -110 20 Z" fill="url(#flake)" />
+            <path d="M-60 -38 C -50 -10, -45 0, -48 8 M-22 -52 C -16 -20, -14 -8, -16 0 M22 -52 C 16 -20, 14 -8, 16 0 M60 -38 C 50 -10, 45 0, 48 8" stroke="#8a4a14" stroke-width="4" fill="none" opacity="0.55" />
+          </g>
+          <g transform="translate(-260 75)">
+            <circle r="48" fill="url(#crust)" />
+            <path d="M0 0 m-30 0 a30 30 0 1 1 30 30 a20 20 0 1 1 -20 -20 a10 10 0 1 1 10 10" stroke="#5e3212" stroke-width="5" fill="none" opacity="0.7" />
+            <path d="M-34 -18 q 10 -6 20 0 M8 -34 q 10 -2 18 6" stroke="#fff5e4" stroke-width="5" stroke-linecap="round" opacity="0.85" />
+          </g>
+        </g>
+      </svg>
+      <div class="hero-inner">
+        <p class="eyebrow">For neighbourhood bakeries &amp; cafés</p>
+        <h1>Smart Bake Planner</h1>
+        <p class="lead">One minute at closing. Tomorrow's bake, sales and waste, planned from today's notes.</p>
+        <p class="demo-note" id="data-note"></p>
+      </div>
+    </header>
+
+    <details class="briefing" id="briefing" open>
+      <summary><span id="briefing-title">Daily briefing</span><span class="briefing-progress" id="briefing-progress"></span></summary>
+      <div class="briefing-inner">
+        <div class="briefing-head">
+          <p class="hint" id="briefing-when"></p>
+          <div class="seg" role="group" aria-label="Briefing mode">
+            <button type="button" data-brief="morning">🌅 Morning opening (05:30)</button>
+            <button type="button" data-brief="closing">🌙 Post-shift closing (19:30)</button>
+          </div>
+        </div>
+        <div class="briefing-grid">
+          <ul class="briefing-lines" id="briefing-lines"></ul>
+          <div class="checklist-box">
+            <div class="progress">
+              <div class="bar" aria-hidden="true"><span id="check-bar"></span></div>
+              <span id="check-count" aria-live="polite"></span>
+            </div>
+            <ul class="checklist" id="checklist"></ul>
+            <button type="button" class="btn link" id="check-reset">Reset checklist</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="sticky-top">
+    <nav class="tabbar" aria-label="Planner sections">
+      <div class="tabbar-inner">
+      <div class="tabs" role="tablist" aria-label="Planner sections">
+        <button type="button" role="tab" id="tab-log" aria-controls="log" data-tab="log"><span>1</span> Shift log &amp; recovery</button>
+        <button type="button" role="tab" id="tab-plan" aria-controls="plan" data-tab="plan"><span>2</span> Tomorrow &amp; waves</button>
+        <button type="button" role="tab" id="tab-materials" aria-controls="materials" data-tab="materials"><span>3</span> Raw materials</button>
+        <button type="button" role="tab" id="tab-analytics" aria-controls="analytics" data-tab="analytics"><span>4</span> Analytics</button>
+        <button type="button" role="tab" id="tab-data" aria-controls="data" data-tab="data"><span>5</span> Excel database</button>
+      </div>
+      <button type="button" class="bell" id="bell" aria-label="Kitchen stock alerts" aria-controls="alert-banner"><span aria-hidden="true">🔔</span><span class="bell-count" id="bell-count"></span></button>
+      </div>
+    </nav>
+    <div class="alert-banner" id="alert-banner" role="alert" hidden>
+      <div class="alert-inner">
+        <span class="pulse" id="alert-badge"></span>
+        <div class="alert-text">
+          <strong id="alert-title"></strong>
+          <span id="alert-more"></span>
+        </div>
+        <div class="alert-actions">
+          <button type="button" class="btn primary" id="alert-order">Order now from the best vendor →</button>
+          <button type="button" class="btn ghost" id="alert-snooze">Snooze 1 h</button>
+          <button type="button" class="btn link" id="alert-dismiss">Dismiss</button>
+        </div>
+      </div>
+    </div>
+    </div>
+
     <main>
-      <h1>Quote helper</h1>
-      <p class="lead">A painting quote in ten seconds, by the owner's own rules.</p>
+      <!-- Tab 1 -->
+      <section id="log" class="card" role="tabpanel" aria-labelledby="tab-log" tabindex="-1">
+        <div class="section-head">
+          <h2 id="log-title"><span class="num">1</span> Shift-by-shift log</h2>
+          <p class="sub" id="log-date"></p>
+        </div>
 
-      <form id="form">
-        <label>Wall area in m²
-          <input id="areaM2" type="number" min="0" step="0.5" value="40" required />
-        </label>
-        <label>Coats of paint
-          <input id="coats" type="number" min="1" step="1" value="2" required />
-        </label>
-        <label>Distance to the customer in km
-          <input id="distanceKm" type="number" min="0" step="1" value="5" required />
-        </label>
-        <button type="submit">Work out the quote</button>
-      </form>
+        <div class="stage-toggle" role="group" aria-label="Checkpoint">
+          <button type="button" data-stage="night_before">🌙 Night before → tomorrow &amp; morning</button>
+          <button type="button" data-stage="after_morning">🌅 After morning (11:00) → lunch plan</button>
+          <button type="button" data-stage="after_lunch">☀️ After lunch (15:00) → evening plan</button>
+          <button type="button" data-stage="end_of_day">📊 Full-day closing summary</button>
+        </div>
+        <p class="hint" id="stage-hint"></p>
 
-      <section id="result" aria-live="polite" hidden>
-        <table>
-          <tbody>
-            <tr><th scope="row">Labour</th><td id="labour"></td></tr>
-            <tr><th scope="row">Travel</th><td id="travel"></td></tr>
-            <tr><th scope="row">Net</th><td id="net"></td></tr>
-            <tr><th scope="row">VAT 19%</th><td id="vat"></td></tr>
-            <tr class="total"><th scope="row">Total</th><td id="gross"></td></tr>
-          </tbody>
-        </table>
-        <p id="note" class="note" hidden>The minimum order of 150.00 € net was applied.</p>
+        <div id="note-block">
+        <label class="note-label" for="note" id="note-label">Type or say your closing notes</label>
+        <div class="note-row">
+          <textarea id="note" rows="3" placeholder="e.g. Baked 120 croissants, sold out at 2 pm! Sourdough 60 baked, 12 left. Rainy today, sunny Saturday tomorrow."></textarea>
+          <div class="note-actions">
+            <button type="button" id="mic" class="btn ghost" hidden aria-pressed="false" title="Dictate the note">🎤 Speak</button>
+            <button type="button" id="read-note" class="btn primary">Read my note</button>
+          </div>
+        </div>
+
+        <div class="presets" role="group" aria-label="Demo scenarios">
+          <span>Try a scenario:</span>
+          <button type="button" class="chip" data-preset="friday">Friday early sell-out</button>
+          <button type="button" class="chip" data-preset="rainy">Rainy Tuesday</button>
+          <button type="button" class="chip" data-preset="waste">High sourdough waste</button>
+          <button type="button" class="chip" data-preset="morning">Croissants gone by 10:30</button>
+          <button type="button" class="chip" data-shift-preset="rush">11:00: morning croissant rush</button>
+          <button type="button" class="chip" data-shift-preset="slow">15:00: rainy lunch slowdown</button>
+        </div>
+        </div>
+        <p id="parse-msg" class="parse-msg" aria-live="polite"></p>
+
+        <div class="next-shift" id="next-shift" aria-live="polite"></div>
+
+        <div id="wave-block" hidden>
+          <h3 id="wave-title">Check and edit the wave that just ended</h3>
+          <div class="wave-grid">
+            <div class="table-scroll">
+              <table class="tags wave-log" id="wave-log">
+                <thead>
+                  <tr><th scope="col">Product</th><th scope="col">Carried in</th><th scope="col">Baked</th><th scope="col">Left over</th><th scope="col">Sold out at</th><th scope="col" class="n">Sold</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="conditions">
+              <label>Weather now <select id="weather-now"></select></label>
+              <p class="hint" id="wave-plan-hint"></p>
+              <button type="button" class="btn ghost" id="clear-shifts">Clear today's check-ins</button>
+            </div>
+          </div>
+          <p id="wave-error" class="error" role="alert" hidden></p>
+        </div>
+
+        <div id="evening-block">
+        <h3 class="tags-title">Check and edit what the planner read</h3>
+        <div class="tags-grid">
+          <table class="tags" id="tags">
+            <thead>
+              <tr><th scope="col">Product</th><th scope="col">Baked</th><th scope="col">Left over</th><th scope="col">Sold out at</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="conditions">
+            <label>Today's weather <select id="today-weather"></select></label>
+            <fieldset>
+              <legend>Tomorrow</legend>
+              <label>Plan as <select id="tomorrow-day"></select></label>
+              <label>Weather <select id="tomorrow-weather"></select></label>
+              <label>Event / traffic <select id="tomorrow-event"></select></label>
+              <label>Temperature °C <input id="tomorrow-temp" type="number" step="1" /></label>
+              <p class="hint" id="day-hint"></p>
+            </fieldset>
+          </div>
+        </div>
+        <div class="log-actions">
+          <button type="button" id="save" class="btn primary">Save today's log</button>
+          <button type="button" id="next-day" class="btn ghost">Start the next day's log</button>
+          <span id="save-msg" class="save-msg" aria-live="polite"></span>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        </div>
+
+        <div class="recovery" id="recovery-card" aria-labelledby="recovery-title">
+          <div class="recovery-head">
+            <div>
+              <h3 id="recovery-title">🚨 Today's emergency lunch &amp; evening re-bake</h3>
+              <p class="hint">For anything that sold out before 11:30 today. Enter a sell-out time above, then set the time now.</p>
+            </div>
+            <label class="now">Time now <input type="time" id="now-time" /></label>
+          </div>
+          <div id="recovery"></div>
+        </div>
       </section>
 
-      <p id="error" class="error" role="alert" hidden></p>
+      <!-- Tab 2 -->
+      <section id="plan" class="card" role="tabpanel" aria-labelledby="tab-plan" tabindex="-1" hidden>
+        <div class="section-head">
+          <h2 id="plan-title"><span class="num">2</span> Tomorrow's bake &amp; intraday waves</h2>
+          <p class="sub" id="plan-when"></p>
+        </div>
+        <div class="location-row">
+          <label>Your bakery's surroundings <select id="location"></select></label>
+          <div class="multipliers" id="multipliers" aria-label="Multipliers used for tomorrow"></div>
+        </div>
+        <div class="shift-toggle" role="group" aria-label="Show the whole day or one shift">
+          <button type="button" data-shift="all">All day</button>
+          <button type="button" data-shift="morning">Morning 06–11</button>
+          <button type="button" data-shift="lunch">Lunch 11–15</button>
+          <button type="button" data-shift="evening">Evening 15–19</button>
+        </div>
+        <div class="badges" id="plan-badges"></div>
+        <div class="products" id="products"></div>
+      </section>
+
+      <!-- Tab 3 -->
+      <section id="materials" class="card" role="tabpanel" aria-labelledby="tab-materials" tabindex="-1" hidden>
+        <div class="section-head">
+          <h2 id="materials-title"><span class="num">3</span> Tomorrow's raw materials &amp; pantry check</h2>
+          <p class="sub" id="pantry-summary"></p>
+        </div>
+        <div class="shift-toggle" role="group" aria-label="Show raw materials for the whole day or one shift">
+          <button type="button" data-shift="all">All day</button>
+          <button type="button" data-shift="morning">Morning 06–11</button>
+          <button type="button" data-shift="lunch">Lunch 11–15</button>
+          <button type="button" data-shift="evening">Evening 15–19</button>
+        </div>
+        <div class="table-scroll">
+          <table class="compare pantry all-day" id="pantry">
+            <thead>
+              <tr>
+                <th scope="col">Ingredient</th>
+                <th scope="col" class="n" id="need-head">Needed tomorrow</th>
+                <th scope="col" class="n day-col">Whole day</th>
+                <th scope="col" class="n">Current pantry stock (kg)</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint">Status is for the whole day's bake. OK: 20% or more to spare. Low Buffer: covered, with less than 20% to spare. Order / Restock Needed: the shortfall, rounded up to 0.1 kg.</p>
+        <p class="hint" id="pantry-rebake"></p>
+        <p id="pantry-msg" class="save-msg" aria-live="polite"></p>
+
+        <div class="vendors" id="vendors" tabindex="-1" aria-labelledby="vendors-title">
+          <div class="chart-head">
+            <h3 id="vendors-title">🚚 Supplier orders: nearest or cheapest, by urgency</h3>
+            <div class="seg" role="group" aria-label="How soon the stock is needed">
+              <button type="button" data-lead="auto">Auto (by 06:00 tomorrow)</button>
+              <button type="button" data-lead="1.5">Emergency (&lt; 2 h)</button>
+              <button type="button" data-lead="6">Same day (6 h)</button>
+              <button type="button" data-lead="24">Planned (24 h)</button>
+            </div>
+          </div>
+          <p class="hint" id="vendor-hint"></p>
+          <div class="table-scroll">
+            <table class="compare vendor-table" id="vendor-table" aria-labelledby="vendors-title"></table>
+          </div>
+          <div class="next-actions">
+            <button type="button" class="btn primary" id="place-order">Place purchase order</button>
+            <span class="save-msg" id="order-msg" aria-live="polite"></span>
+          </div>
+          <p class="hint" id="vendor-list"></p>
+          <h4 class="orders-title">Purchase orders</h4>
+          <div class="table-scroll">
+            <table class="compare orders" id="orders"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4 -->
+      <section id="analytics" class="card" role="tabpanel" aria-labelledby="tab-analytics" tabindex="-1" hidden>
+        <div class="section-head">
+          <h2 id="dash-title"><span class="num">4</span> Analytics: 6M sales · 12M weather · 30D forecast</h2>
+          <p class="sub">KPIs cover the last 7 days, including today's log.</p>
+        </div>
+
+        <div class="kpis" id="kpis"></div>
+
+        <div class="chart-head">
+          <h3 id="chart-title">1 · Past 7 days → today → tomorrow (units)</h3>
+          <label class="filter">Show <select id="chart-product"></select></label>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="chart-wrap">
+          <svg id="chart" class="chart-svg" role="img" aria-labelledby="chart-title"></svg>
+          <div class="tooltip" id="tooltip" role="status" hidden></div>
+        </div>
+        <p class="hint">Uncovered demand is an estimate: when an item sold out before 16:00, it assumes 25% more customers wanted it, as the sell-out boost does.</p>
+
+        <div class="chart-head">
+          <h3 id="months-title">2 · Monthly revenue &amp; food waste</h3>
+          <div class="seg" role="group" aria-label="Months shown">
+            <button type="button" data-months="3">3 months</button>
+            <button type="button" data-months="6">6 months</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart-months" class="chart-svg" role="img" aria-labelledby="months-title"></svg>
+          <div class="tooltip" id="tooltip-months" role="status" hidden></div>
+        </div>
+        <p class="hint" id="months-note"></p>
+
+        <div class="chart-head">
+          <h3 id="weather-title">3 · Weather &amp; temperature vs. bakery demand</h3>
+          <div class="seg" role="group" aria-label="Months of weather shown">
+            <button type="button" data-weather="6">6 months</button>
+            <button type="button" data-weather="12">12 months</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart-weather" class="chart-svg" role="img" aria-labelledby="weather-title"></svg>
+          <div class="tooltip" id="tooltip-weather" role="status" hidden></div>
+        </div>
+        <p class="hint" id="weather-note"></p>
+
+        <div class="chart-head">
+          <h3 id="outlook-title">4 · 30-day sales &amp; revenue outlook</h3>
+          <div class="seg" role="group" aria-label="Days shown">
+            <button type="button" data-outlook="7">7 days</button>
+            <button type="button" data-outlook="14">14 days</button>
+            <button type="button" data-outlook="30">30 days</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#2C1E16;height:3px;border-radius:2px"></i>Projected revenue</span>
+          <span><i style="background:#FBE7C6"></i>Rain … sun band</span>
+          <span><i style="background:#D97706;border-radius:50%"></i>Weekend day</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="chart-outlook" class="chart-svg" role="img" aria-labelledby="outlook-title"></svg>
+          <div class="tooltip" id="tooltip-outlook" role="status" hidden></div>
+        </div>
+        <p class="hint" id="outlook-note"></p>
+
+        <h3>Products &amp; weather</h3>
+        <div class="table-scroll">
+          <table class="compare" id="compare">
+            <thead>
+              <tr>
+                <th scope="col">Product</th>
+                <th scope="col" class="n">7-day avg sold</th>
+                <th scope="col">Today's status</th>
+                <th scope="col" class="n">Tomorrow: units</th>
+                <th scope="col" class="n">Tomorrow: projected €</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+
+      </section>
+
+      <!-- Tab 5 -->
+      <section id="data" class="card" role="tabpanel" aria-labelledby="tab-data" tabindex="-1" hidden>
+        <div class="section-head">
+          <h2 id="data-title"><span class="num">5</span> Excel database: export &amp; import</h2>
+          <p class="sub">One workbook, five sheets, built from the data in this browser.</p>
+        </div>
+        <div class="excel-bar">
+          <div>
+            <strong>Sales, weather &amp; forecast workbook</strong>
+            <span>Past_Sales_&amp;_Weather (6 months) · Weather_&amp;_Sales_Forecast (tomorrow, with waves) · Raw_Materials_&amp;_Pantry · Weather_12M · Forecast_30D</span>
+          </div>
+          <div class="excel-actions">
+            <button type="button" class="btn primary" id="export-xls">Export to Excel (.xls)</button>
+            <button type="button" class="btn ghost" id="export-csv">Export .csv</button>
+            <label class="btn ghost file">Import Excel / CSV
+              <input type="file" id="import" accept=".xls,.xml,.csv,text/csv" />
+            </label>
+            <button type="button" class="btn link" id="reset">Reset to demo data</button>
+          </div>
+          <p id="excel-msg" class="save-msg" aria-live="polite"></p>
+        </div>
+        <div class="chart-head">
+          <h3 id="preview-title">Preview</h3>
+          <label class="filter">Sheet <select id="sheet-select"></select></label>
+        </div>
+        <p class="hint" id="sheet-count"></p>
+        <div class="table-scroll preview-scroll">
+          <table class="compare preview" id="sheet-preview" aria-labelledby="preview-title"></table>
+        </div>
+        <p class="hint">The demo workbook as shipped: <a href="data/bakery_sales_weather.xls" download>bakery_sales_weather.xls</a> · <a href="data/bakery_sales_weather.csv" download>bakery_sales_weather.csv</a></p>
+      </section>
     </main>
+
+    <footer class="foot">
+      <p>Smart Bake Planner runs entirely in your browser. Logs are kept in this browser's storage; export to keep a copy.</p>
+    </footer>
     <script type="module" src="app.js"></script>
   </body>
 </html>

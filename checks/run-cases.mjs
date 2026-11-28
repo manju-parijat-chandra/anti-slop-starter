@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { quote } from "../site/quote.js";
+import { runCase } from "../site/engine.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -27,7 +27,7 @@ export function readCases(text) {
 }
 
 // helper: the function under test. The self-test passes a broken one on purpose.
-export function runCases(helper = quote) {
+export function runCases(helper = runCase) {
   let text;
   try {
     text = readFileSync(join(root, "cases", "cases.json"), "utf8");

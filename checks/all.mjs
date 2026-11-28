@@ -6,6 +6,8 @@ import { selfTest } from "./self-test.mjs";
 import { runCases } from "./run-cases.mjs";
 import { goalposts } from "./goalposts.mjs";
 import { slopScan } from "./slop-scan.mjs";
+import { dataFiles } from "./data-files.mjs";
+import { invariants } from "./invariants.mjs";
 
 function safely(name, check, lines) {
   try {
@@ -56,6 +58,22 @@ export function runAll() {
     lines.push(`Slop scan: ${scan.files} files read, ${scan.problems.length} problems`);
     lines.push(...scan.problems.map((p) => `  SLOP   ${p}`));
     if (scan.problems.length > 0) ok = false;
+  }
+
+  const inv = safely("Invariants", invariants, lines);
+  if (!inv) ok = false;
+  else {
+    lines.push(`Invariants: ${inv.plans} plans, ${inv.recoveries} re-bakes, ${inv.rollings} shift check-ins, ${inv.orders} vendor orders, ${inv.alerts} stock alerts, ${inv.briefings} briefings, ${inv.bands} forecast bands swept, ${inv.problems.length} problems`);
+    lines.push(...inv.problems.map((p) => `  WRONG  ${p}`));
+    if (inv.problems.length > 0) ok = false;
+  }
+
+  const data = safely("Data files", dataFiles, lines);
+  if (!data) ok = false;
+  else {
+    lines.push(`Data files: ${data.files} spreadsheet files match the seeded history, ${data.problems.length} problems`);
+    lines.push(...data.problems.map((p) => `  WRONG  ${p}`));
+    if (data.problems.length > 0) ok = false;
   }
 
   lines.push(ok ? "RESULT: all checks passed" : "RESULT: checks FAILED. Not done yet.");
