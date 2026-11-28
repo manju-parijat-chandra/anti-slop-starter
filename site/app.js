@@ -1160,7 +1160,9 @@ function renderPreview() {
 
 // ---------- tabs ----------
 
-function showTab(id, focusPanel) {
+// keepUrl: show the tab without writing its #hash (on a plain first visit, a hash written
+// during loading makes the browser jump past the briefing to that section).
+function showTab(id, focusPanel, keepUrl) {
   if (!TABS.includes(id)) id = "log";
   currentTab = id;
   for (const t of TABS) {
@@ -1170,7 +1172,7 @@ function showTab(id, focusPanel) {
     tab.tabIndex = on ? 0 : -1;
     $(t).hidden = !on;
   }
-  if (location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
+  if (!keepUrl && location.hash !== `#${id}`) history.replaceState(null, "", `#${id}`);
   if (id === "data") renderPreview();
   if (focusPanel) $(id).focus();
 }
@@ -1498,4 +1500,5 @@ buildPantry();
 fillPantry();
 syncShiftButtons();
 render();
-showTab(location.hash.slice(1) || "log");
+if (location.hash) showTab(location.hash.slice(1));
+else showTab("log", false, true);

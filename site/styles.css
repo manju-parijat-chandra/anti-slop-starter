@@ -393,3 +393,113 @@ table.preview { font-size: 0.8rem; }
   .status-pills { gap: 0.35rem; }
   .pill b { font-size: 0.82rem; }
 }
+
+/* =====================================================================
+   Flagship theme layer: layered artisan canvas, espresso glass header,
+   espresso briefing panel, frosted tab bar, coloured card accents.
+   ===================================================================== */
+:root {
+  --line: #e2d5c3;
+  --espresso-glass: rgba(30, 19, 13, 0.94);
+  --gold: #fcd34d;
+  --gold-soft: rgba(252, 211, 77, 0.16);
+  --amber-grad: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  --espresso-grad: linear-gradient(135deg, #2b1b12 0%, #3e271a 100%);
+  --glow-amber: 0 4px 16px rgba(217, 119, 6, 0.35);
+}
+
+body {
+  background-color: #efe5d6;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%235a3a22' stroke-opacity='0.04' stroke-width='3'%3E%3Cpath d='M0 14 L14 0 M0 42 L42 0 M14 56 L56 14 M42 56 L56 42'/%3E%3Cpath d='M0 14 L42 56 M0 42 L14 56 M14 0 L56 42 M42 0 L56 14'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 6% 0%, rgba(251, 191, 36, 0.22), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(194, 65, 12, 0.14), transparent 46%),
+    linear-gradient(160deg, #f8f2ea 0%, #efe5d6 50%, #e8dac6 100%);
+  background-size: 56px 56px, auto, auto, auto;
+  background-attachment: fixed;
+}
+
+/* ---------- espresso glass app bar ---------- */
+.appbar { background: var(--espresso-glass); border-bottom: 1px solid #4a3222; box-shadow: 0 6px 24px rgba(30, 19, 13, 0.18); }
+.brand, .brand h1 { color: #fff; }
+.emblem { filter: drop-shadow(0 0 8px rgba(217, 119, 6, 0.55)); }
+.emblem rect { fill: #3e271a; stroke: #d97706; stroke-width: 1.2; }
+.demo-badge { color: var(--gold); background: var(--gold-soft); border-color: rgba(252, 211, 77, 0.4); }
+.demo-tip { border: 1px solid #4a3222; }
+.pill { background: linear-gradient(135deg, rgba(21, 128, 61, 0.32), rgba(202, 138, 4, 0.22)); border-color: rgba(252, 211, 77, 0.35); color: #fff; }
+.pill:hover { background: linear-gradient(135deg, rgba(21, 128, 61, 0.45), rgba(202, 138, 4, 0.3)); border-color: rgba(252, 211, 77, 0.6); }
+.pill small { color: #e7d9c6; }
+.pill b { color: #fde68a; font-weight: 800; }
+.bell { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.18); color: #fff; }
+.bell:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(252, 211, 77, 0.5); }
+.bell-count { border-color: #1e130d; animation: count-pulse 1.6s ease-in-out infinite; }
+@keyframes count-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); } 50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); } }
+.appbar .seg { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.16); }
+.appbar .seg button { color: #e7d9c6; }
+.appbar .seg button:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.appbar .seg button[aria-pressed="true"] { background: var(--amber-grad); color: #fff; box-shadow: var(--glow-amber); }
+.appbar :focus-visible { outline-color: var(--gold); }
+
+/* ---------- briefing: espresso panel + crisp checklist ---------- */
+.briefing > summary { border-color: var(--line); }
+.briefing-inner { border-color: var(--line); }
+.briefing-lines {
+  position: relative;
+  background-color: #2b1b12;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%23fcd34d' stroke-opacity='0.13' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M75 145 C77 105 77 70 75 25'/%3E%3Cpath d='M75 45 q-16 -6 -18 -24 q16 5 18 24 M75 45 q16 -6 18 -24 q-16 5 -18 24 M75 72 q-16 -6 -18 -24 q16 5 18 24 M75 72 q16 -6 18 -24 q-16 5 -18 24 M75 99 q-16 -6 -18 -24 q16 5 18 24 M75 99 q16 -6 18 -24 q-16 5 -18 24'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--espresso-grad);
+  background-repeat: no-repeat;
+  background-position: right -14px bottom -10px, 0 0;
+  background-size: 150px 150px, auto;
+  border: 1px solid #4a3222;
+  color: #f3e7d7;
+  box-shadow: 0 10px 30px rgba(43, 27, 18, 0.25);
+}
+.briefing-lines li { color: #f3e7d7; }
+.briefing-lines li::marker { color: var(--gold); }
+.checklist-box { border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(44, 30, 22, 0.1), 0 1px 3px rgba(44, 30, 22, 0.06); }
+.task .btn.ghost { border-radius: 999px; border-color: #e7c9a0; color: var(--amber-ink); background: #fffaf2; font-weight: 700; }
+.task .btn.ghost:hover { background: var(--amber-grad); border-color: transparent; color: #fff; transform: translateY(-1px); box-shadow: var(--glow-amber); }
+.progress .bar { height: 10px; box-shadow: inset 0 1px 2px rgba(44, 30, 22, 0.08); }
+
+/* ---------- frosted tab bar with amber active pill ---------- */
+.tabbar { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.tabs { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-color: var(--line); box-shadow: 0 6px 22px rgba(44, 30, 22, 0.08); }
+.tabs [role="tab"] { color: var(--ink-2); }
+.tabs [role="tab"] .ic { display: inline-flex; filter: none; }
+.ic-log { color: #d97706; }
+.ic-plan { color: #ca8a04; }
+.ic-materials { color: #15803d; }
+.ic-analytics { color: #7a4b8c; }
+.ic-data { color: #0f766e; }
+.tabs [role="tab"]:hover { background: rgba(217, 119, 6, 0.08); }
+.tabs [role="tab"][aria-selected="true"] { background: var(--amber-grad); color: #fff; font-weight: 700; box-shadow: var(--glow-amber); }
+.tabs [role="tab"][aria-selected="true"] .ic { color: #fff; }
+
+/* ---------- card accents & hero numbers ---------- */
+.card { border-color: var(--line); box-shadow: 0 8px 28px rgba(44, 30, 22, 0.07), 0 1px 2px rgba(44, 30, 22, 0.05); }
+.product { border-left: 4px solid var(--amber); }
+.badge { border-left: 4px solid var(--amber); }
+.badge.good { border-left-color: var(--green); }
+.badge.dark { border-left-color: var(--gold); }
+.next-shift, .vendors { border-left: 4px solid var(--green); }
+.recovery.alert { border-left: 4px solid var(--red); }
+.alert-inner { border-left: 4px solid var(--red); }
+.alert-banner[data-level="warning"] .alert-inner { border-left-color: var(--amber); }
+.big b, .badge b, .kpi b, .big-n { font-weight: 800; letter-spacing: -0.025em; }
+.badge b { font-size: 1.45rem; }
+.kpi b { font-size: 2.05rem; }
+
+/* ---------- primary calls to action ---------- */
+.btn.primary { background: var(--espresso-grad); color: #fff; border-color: #4a3222; box-shadow: 0 4px 14px rgba(43, 27, 18, 0.28); }
+.btn.primary:hover { background: linear-gradient(135deg, #3e271a 0%, #5a3a22 100%); box-shadow: 0 6px 18px rgba(43, 27, 18, 0.32), 0 0 0 3px rgba(217, 119, 6, 0.25); }
+#read-note, #place-order { padding: 0.7rem 1.25rem; font-weight: 700; font-size: 0.95rem; }
+.excel-bar .btn.primary, .alert-actions .btn.primary { background: var(--amber-grad); border-color: transparent; box-shadow: var(--glow-amber); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bell-count { animation: none; }
+}
+/* White on the lighter end of the amber gradient: a soft shadow keeps labels crisp. */
+.tabs [role="tab"][aria-selected="true"], .appbar .seg button[aria-pressed="true"], .task .btn.ghost:hover,
+.excel-bar .btn.primary, .alert-actions .btn.primary { text-shadow: 0 1px 1px rgba(80, 30, 0, 0.45); }
